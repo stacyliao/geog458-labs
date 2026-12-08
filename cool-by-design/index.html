@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cool by Design: Can shade do what AC can't in Seattle?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.js"></script>
+  <link href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.min.js"></script>
+  <script src="https://unpkg.com/scrollama@3.2.0/build/scrollama.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <style>
+    :root { --ink: #1f2933; --muted: #5f6b7a; --card: rgba(255,255,255,0.96); }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+    #map { position: fixed; inset: 0; }
+
+    #story { position: relative; z-index: 2; pointer-events: none; }
+    #header, .step, #footer { pointer-events: auto; }
+
+    #header { width: 400px; margin: 24px 0 0 24px; padding: 28px; background: var(--card);
+              border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+    #header h1 { margin: 0 0 6px; font-size: 32px; }
+    #header h2 { margin: 0 0 12px; font-size: 18px; font-weight: 400; color: var(--muted); }
+    #header .byline { font-size: 13px; color: var(--muted); }
+    #header .hint { margin-top: 16px; font-size: 13px; }
+
+    .step { width: 400px; margin: 0 0 0 24px; padding-top: 30vh; padding-bottom: 50vh; opacity: .35;
+            transition: opacity .4s; }
+    .step.active { opacity: 1; }
+    .step .card { background: var(--card); padding: 22px 24px; border-radius: 10px;
+                  box-shadow: 0 2px 12px rgba(0,0,0,.15); line-height: 1.5; font-size: 15px; }
+    .step h3 { margin: 0 0 8px; font-size: 20px; }
+    .step figure { margin: 10px 0; }
+    .step img { width: 100%; border-radius: 6px; display: block; }
+    .step figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .chart-wrap { height: 170px; margin: 8px 0; }
+    .chart-wrap.short { height: 140px; margin: 4px 0; }
+    .chart-title { font-size: 13px; font-weight: 600; margin: 12px 0 0; }
+    .chart-title span { display: block; font-weight: 400; color: var(--muted); }
+    /* Structured chapter text: finding -> number -> why it matters */
+    .step .lead { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+    .step .stat { display: flex; gap: 10px; align-items: baseline; margin: 4px 0 10px;
+                  padding: 8px 12px; background: #f3f5f8; border-radius: 8px; }
+    .step .stat b { font-size: 26px; color: #08306b; white-space: nowrap; }
+    .step .stat span { font-size: 13px; color: var(--muted); line-height: 1.35; }
+    .step .why { border-left: 3px solid #d7301f; padding-left: 10px; margin: 10px 0 0; }
+    .step ul { margin: 6px 0 10px; padding-left: 18px; }
+    .step li { margin: 3px 0; }
+    .step .small { font-size: 12px; color: var(--muted); }
+    .compare { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.35; margin: 6px 0 8px; }
+    .compare th, .compare td { text-align: left; vertical-align: top; padding: 4px 6px;
+                               border-bottom: 1px solid #e3e7ec; }
+    .compare th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .compare td:first-child { color: var(--muted); width: 26%; }
+    .chart-note { font-size: 12px; color: var(--muted); }
+
+    #footer { width: 400px; margin: 0 0 24px 24px; padding: 20px 24px; background: var(--card);
+              border-radius: 10px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    .legend-card { margin-top: 12px; background: var(--card); padding: 14px 18px; border-radius: 10px;
+                   box-shadow: 0 2px 12px rgba(0,0,0,.15); font-size: 12px; }
+    .legend-card .lg-title { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+    .legend-card h4 { margin: 0 0 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .legend-card .row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+    .legend-card .sw { width: 18px; height: 14px; border: 1px solid #ccc; flex: none; }
+    .legend-card .sw.outline { background: transparent !important; border: 2.5px solid; }
+    .legend-card .sw.dashed { background: transparent !important; border: 2px dashed; }    
+    .legend-card .sw.dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #fff; margin: 0 4px; }
+    .legend-card .block + .block { margin-top: 10px; }
+    .legend-card .rows { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+    .bivar { display: grid; grid-template-columns: repeat(3, 22px); gap: 2px; }
+    .bivar div { width: 22px; height: 22px; }
+    .bivar-wrap { display: flex; gap: 6px; align-items: flex-start; }
+    .bivar-y { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; color: var(--muted);
+               text-align: center; height: 70px; }
+    .bivar-x { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .bivar-note { font-size: 11px; color: var(--muted); margin-left: 4px; line-height: 1.35; }
+
+    #status { position: fixed; left: 50%; transform: translateX(-50%); top: 12px; z-index: 4;
+              background: #fff7e6; border: 1px solid #f0c36d; padding: 8px 12px; border-radius: 6px;
+              font-size: 12px; display: none; max-width: 90vw; }
+
+    .mapboxgl-popup-content { padding: 12px 14px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+    .pp { font-size: 13px; line-height: 1.4; min-width: 210px; }
+    .pp-title { font-weight: 600; font-size: 14px; margin-right: 14px; }
+    .pp-sub { font-size: 12px; color: var(--muted); margin: 2px 0 10px; }
+    .pp-tag { display: inline-block; font-weight: 500; font-size: 11px; padding: 1px 7px; border-radius: 5px;
+              background: #fcebeb; color: #791f1f; margin: 2px 6px 2px 0; }
+    .pp-row { display: flex; justify-content: space-between; }
+    .pp-row span:first-child { color: var(--muted); }
+    .pp-bar { position: relative; height: 6px; background: #eceff3; border-radius: 3px; margin: 3px 0 8px; }
+    .pp-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+    .pp-bar u { position: absolute; top: -3px; width: 2px; height: 12px; background: #1f2933; }
+    .pp-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0 8px; }
+    .pp-tile { background: #f3f5f8; border-radius: 8px; padding: 8px 10px; }
+    .pp-tile b { display: block; font-size: 20px; line-height: 1.1; color: #a50f15; }
+    .pp-tile span { display: block; font-size: 12px; margin-top: 2px; }
+    .pp-tile small { display: block; font-size: 11px; color: var(--muted); }
+
+    /* Linked D3 chart (chapter 2b) */
+    .eq-chart svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+    .eq-chart .bar { cursor: pointer; stroke: #54278f; stroke-width: 0.5; }
+    .eq-chart .bar.active { stroke: #d7301f; stroke-width: 2.5; }
+    .eq-chart text { font-size: 11px; fill: #5f6b7a; }
+    .eq-chart .val { fill: #1f2933; font-weight: 600; }
+    #eqReadout { font-size: 13px; min-height: 2.6em; margin: 4px 0 0; }
+
+    /* Locator inset map */
+    #inset { position: fixed; right: 12px; bottom: 70px; width: 170px; height: 170px; z-index: 3;
+             border-radius: 50%; overflow: hidden; border: 3px solid #fff;
+             box-shadow: 0 2px 10px rgba(0,0,0,.25); pointer-events: none; }
+
+
+    @media (max-width: 700px) {
+      #inset { display: none; }
+      #header, .step, #footer { width: auto; margin-left: 12px; margin-right: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="status"></div>
+  <div id="story"></div>
+  <div id="inset" aria-hidden="true"></div>
+
+  <script src="config.js"></script>
+  <script src="story.js"></script>
+</body>
+</html>

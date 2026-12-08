@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"LABEL":"Seattle"},"geometry":{"type":"Point","coordinates":[-122.335,47.608]}},
+{"type":"Feature","properties":{"LABEL":"Paris"},"geometry":{"type":"Point","coordinates":[2.352,48.857]}}
+]}

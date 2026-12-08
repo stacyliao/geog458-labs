@@ -1,0 +1,10 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "properties": {"LABEL": "Pioneer Square /\nIntl District"}, "geometry": {"type": "Point", "coordinates": [-122.32, 47.5977]}},
+{"type": "Feature", "properties": {"LABEL": "First Hill"}, "geometry": {"type": "Point", "coordinates": [-122.3252, 47.6049]}},
+{"type": "Feature", "properties": {"LABEL": "S. Beacon Hill /\nNewHolly"}, "geometry": {"type": "Point", "coordinates": [-122.2852, 47.5351]}},
+{"type": "Feature", "properties": {"LABEL": "Columbia City"}, "geometry": {"type": "Point", "coordinates": [-122.2768, 47.5396]}},
+{"type": "Feature", "properties": {"LABEL": "Duwamish /\nSODO"}, "geometry": {"type": "Point", "coordinates": [-122.3313, 47.5681]}},
+{"type": "Feature", "properties": {"LABEL": "N. Beacon Hill"}, "geometry": {"type": "Point", "coordinates": [-122.3101, 47.5881]}},
+{"type": "Feature", "properties": {"LABEL": "Judkins Park"}, "geometry": {"type": "Point", "coordinates": [-122.3129, 47.5987]}},
+{"type": "Feature", "properties": {"LABEL": "South Park"}, "geometry": {"type": "Point", "coordinates": [-122.3256, 47.5267]}}
+]}
