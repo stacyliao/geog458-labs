@@ -129,7 +129,3 @@ Still open:
 - The AC data is a modeled, experimental estimate, and the heat data comes from a single afternoon, so tract values are approximate.
 - The 2003 and 2026 death counts use slightly different time windows and methods, so they can only be compared loosely.
 - The layout is designed for laptop screens. On phones it works, but the reading experience is simpler.
-
-## Acknowledgments
-
-[If your course requires it, note any tools or AI assistance you used here.]

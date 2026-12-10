@@ -142,20 +142,18 @@ const config = {
       id: 'paris-places', file: FILES.parisPlaces, type: 'circle',
       // GROUP: shade (shade structures, misters), indoor (museums, libraries...), water (pools, baths), other
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 15, 7],
-        'circle-color': ['match', ['get', 'GROUP'], 'shade', '#e6550d', 'indoor', '#756bb1', 'water', '#3182bd', '#969696'],
-        'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 4, 15, 8],        'circle-color': ['match', ['get', 'GROUP'], 'shade', '#e6550d', 'indoor', '#c2185b', 'water', '#08519c', '#969696'],
+        'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5
       },
-      legend: { title: 'Cool places', items: [['#e6550d', 'Shade & misters', 'dot'], ['#756bb1', 'Cool indoor places', 'dot'], ['#3182bd', 'Pools & baths', 'dot']] }
+      legend: { title: 'Cool places', items: [['#e6550d', 'Shade & misters', 'dot'], ['#c2185b', 'Cool indoor places', 'dot'], ['#08519c', 'Pools & baths', 'dot']] }
     },
     {
       id: 'paris-fountains', file: FILES.parisFountains, type: 'circle',
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 15, 5.5],
-        'circle-color': '#00b4d8', 'circle-opacity': 1,
-        'circle-stroke-color': '#ffffff', 'circle-stroke-width': 0.8
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 1.8, 13, 2.5, 15, 5],
+        'circle-color': '#00a8c6', 'circle-opacity': 0.85
       },
-      legend: { title: 'Water', items: [['#00b4d8', 'Drinking fountains', 'dot']] }
+      legend: { title: 'Water', items: [['#00a8c6', 'Drinking fountains', 'dot']] }
     },
         {
       // Paris weather stations in August 2003, colored by the warmest night (chapter 3a)
