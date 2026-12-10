@@ -151,10 +151,11 @@ const config = {
     {
       id: 'paris-fountains', file: FILES.parisFountains, type: 'circle',
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 15, 4],
-        'circle-color': '#6baed6', 'circle-opacity': 0.9
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 15, 5.5],
+        'circle-color': '#00b4d8', 'circle-opacity': 1,
+        'circle-stroke-color': '#ffffff', 'circle-stroke-width': 0.8
       },
-      legend: { title: 'Water', items: [['#6baed6', 'Drinking fountains', 'dot']] }
+      legend: { title: 'Water', items: [['#00b4d8', 'Drinking fountains', 'dot']] }
     },
         {
       // Paris weather stations in August 2003, colored by the warmest night (chapter 3a)
